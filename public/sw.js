@@ -1,5 +1,5 @@
-const CACHE_NAME = "inkwell-v1";
-const APP_SHELL = ["/", "/icon.svg", "/manifest.webmanifest"];
+const CACHE_NAME = "inkwell-v2";
+const APP_SHELL = ["/", "/icon.svg", "/icon-192.png", "/icon-512.png", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

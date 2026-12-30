@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#25221e",
+  themeColor: "#A84A28",
   colorScheme: "light",
 };
 
@@ -25,10 +25,10 @@ export const metadata: Metadata = {
   title: "Inkwell",
   description: "Write stories, poems, and podcast scripts with your voice.",
   applicationName: "Inkwell",
-  manifest: "/manifest.webmanifest",
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "Inkwell",
   },
   icons: {

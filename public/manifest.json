@@ -1,14 +1,14 @@
 {
-  "name": "Inkwell - Write and Record",
+  "name": "Inkwell",
   "short_name": "Inkwell",
-  "description": "Write stories, poems, and podcast scripts, then add your voice.",
+  "description": "A calm literary space for stories, poems, and podcasts.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f4f0e8",
-  "theme_color": "#25221e",
+  "background_color": "#F3EEE4",
+  "theme_color": "#A84A28",
   "categories": ["books", "education", "productivity"],
   "icons": [
     {

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 
 type Format = "Story" | "Poem" | "Podcast";
+
+const subscribeToMount = () => () => {};
 
 type BlogPost = {
   title: string;
@@ -162,6 +164,11 @@ const dailyPrompts = [
 ];
 
 export default function Home() {
+  const hasMounted = useSyncExternalStore(
+    subscribeToMount,
+    () => true,
+    () => false,
+  );
   const [filter, setFilter] = useState<"All" | Format>("All");
   const [search, setSearch] = useState("");
   const [pieces, setPieces] = useState<Piece[]>(demoPieces);
@@ -802,14 +809,16 @@ export default function Home() {
               <span>{visiblePieces.length} pieces</span>
             </div>
 
-            {piecesLoading && <div className="feed-status">Loading pieces…</div>}
+            {(!hasMounted || piecesLoading) && (
+              <div className="feed-status">Loading pieces…</div>
+            )}
             {piecesError && (
               <div className="feed-status feed-error" role="alert">
                 Unable to load Supabase pieces: {piecesError}
               </div>
             )}
 
-            {visiblePieces.length === 0 ? (
+            {!hasMounted || piecesLoading ? null : visiblePieces.length === 0 ? (
               <div className="empty-feed">No pieces match your search. Try another word or format.</div>
             ) : (
               <div className="piece-grid">
