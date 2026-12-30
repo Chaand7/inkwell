@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.inkwell_orcin_pi.twa",
+        "sha256_cert_fingerprints": ["D3:5B:CE:46:F9:10:8F:A3:0F:53:01:9E:FF:A0:B1:60:FA:C1:AA:93:71:10:00:D4:80:7E:F6:84:8B:A4:09:96"]
+      }
+    }]
