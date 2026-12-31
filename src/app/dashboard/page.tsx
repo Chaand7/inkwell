@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Profile = {
+  pen_name: string;
+  bio: string;
+};
+
+export default function DashboardPage() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [visitorCount, setVisitorCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadDashboard = async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        if (active) setLoading(false);
+        return;
+      }
+
+      const [profileResult, viewsResult] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("pen_name,bio")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("profile_views")
+          .select("viewer_id", { count: "exact", head: true })
+          .eq("profile_id", user.id),
+      ]);
+
+      if (!active) return;
+      setProfile(profileResult.data);
+      setVisitorCount(viewsResult.count || 0);
+      setLoading(false);
+    };
+
+    loadDashboard();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) {
+    return <main className="dashboard-page"><p>Loading your dashboard…</p></main>;
+  }
+
+  if (!profile) {
+    return (
+      <main className="dashboard-page">
+        <h1>Writer dashboard</h1>
+        <p>Sign in to view your profile analytics.</p>
+        <Link href="/?account=1">Open Inkwell</Link>
+      </main>
+    );
+  }
+
+  return (
+    <main className="dashboard-page">
+      <header>
+        <Link href="/">← Inkwell</Link>
+        <p className="eyebrow">WRITER DASHBOARD</p>
+        <h1>{profile.pen_name}</h1>
+        <p>{profile.bio || "Independent writer on Inkwell."}</p>
+      </header>
+
+      <section className="dashboard-stats" aria-label="Writer profile analytics">
+        <article>
+          <strong>{visitorCount}</strong>
+          <span>{visitorCount === 1 ? "Profile visitor" : "Profile visitors"}</span>
+          <small>Unique signed-in visitors</small>
+        </article>
+      </section>
+    </main>
+  );
+}

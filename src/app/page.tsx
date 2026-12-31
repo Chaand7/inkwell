@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 type Format = "Story" | "Poem" | "Podcast";
@@ -53,6 +54,7 @@ const blogPosts: BlogPost[] = [
 
 type Piece = {
   id: number;
+  authorId?: string;
   format: Format;
   title: string;
   excerpt: string;
@@ -233,6 +235,7 @@ export default function Home() {
           const authorName = profile?.pen_name || "Inkwell Writer";
           return {
             id: Number(row.id),
+            authorId: row.author_id,
             format: row.format as Format,
             title: row.title,
             excerpt: row.body,
@@ -400,6 +403,7 @@ export default function Home() {
     const authorName = signedInName || "Inkwell Writer";
     setPieces((refreshed || []).map((row) => ({
       id: Number(row.id),
+      authorId: row.author_id,
       format: row.format as Format,
       title: row.title,
       excerpt: row.body,
@@ -555,7 +559,11 @@ export default function Home() {
             <div className="reader-byline">
               <span className={`avatar ${selected.cover}`}>{selected.initials}</span>
               <div>
-                <strong>{selected.author}</strong>
+                {selected.authorId ? (
+                  <Link href={`/writers/${selected.authorId}`}><strong>{selected.author}</strong></Link>
+                ) : (
+                  <strong>{selected.author}</strong>
+                )}
                 <small>{selected.time} · Published today</small>
               </div>
             </div>
@@ -921,6 +929,9 @@ export default function Home() {
                   <span><strong>{following.length}</strong>Following</span>
                   <span><strong>0</strong>Followers</span>
                 </div>
+                <Link className="account-message" href="/dashboard">
+                  Open writer dashboard
+                </Link>
                 <button type="button" className="account-message" onClick={() => { setAccountOpen(false); setMessagesOpen(true); }}>
                   Open writer messages
                 </button>
