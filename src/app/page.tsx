@@ -325,7 +325,7 @@ export default function Home() {
     const timeout = setTimeout(() => {
       sessionStorage.setItem("inkwell-opening-seen", "true");
       setOpeningDismissed(true);
-    }, 2200);
+    }, 3800);
     return () => clearTimeout(timeout);
   }, [openingVisible]);
 
@@ -508,6 +508,14 @@ export default function Home() {
             <i />
             <i />
             <i />
+          </div>
+          <div className="floating-words" aria-hidden="true">
+            <span>stories</span>
+            <span>poetry</span>
+            <span>podcasts</span>
+            <span>voices</span>
+            <span>words</span>
+            <span>imagination</span>
           </div>
           <div className="ink-wordmark">
             <span>Inkwell</span>

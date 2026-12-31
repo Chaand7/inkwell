@@ -11,7 +11,7 @@
     radial-gradient(circle at 20% 30%, #f8f1df 0, transparent 35%),
     radial-gradient(circle at 80% 70%, #dfc7ae 0, transparent 40%),
     #efe8dc;
-  animation: ink-page-out 300ms ease 1.9s forwards;
+  animation: ink-page-out 500ms ease 3.3s forwards;
 }
 
 .ink-wash {
@@ -49,6 +49,37 @@
 .ink-lines i:nth-child(1) { top: 27%; left: 8%; animation-delay: 180ms; }
 .ink-lines i:nth-child(2) { top: 63%; right: 8%; transform-origin: right; animation-delay: 320ms; }
 .ink-lines i:nth-child(3) { top: 72%; left: 18%; animation-delay: 470ms; }
+
+.floating-words {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.floating-words span {
+  position: absolute;
+  color: #25221e;
+  font-family: Georgia, serif;
+  font-style: italic;
+  opacity: 0;
+  animation: word-drift 3.4s ease-in-out forwards;
+}
+
+.floating-words span:nth-child(1) { top: 17%; left: 12%; font-size: 18px; animation-delay: 450ms; }
+.floating-words span:nth-child(2) { top: 24%; right: 11%; font-size: 26px; animation-delay: 780ms; }
+.floating-words span:nth-child(3) { top: 74%; left: 9%; font-size: 21px; animation-delay: 1.05s; }
+.floating-words span:nth-child(4) { top: 68%; right: 13%; font-size: 17px; animation-delay: 1.35s; }
+.floating-words span:nth-child(5) { top: 45%; left: 5%; font-size: 14px; animation-delay: 1.6s; }
+.floating-words span:nth-child(6) { top: 48%; right: 6%; font-size: 20px; animation-delay: 1.85s; }
+
+@keyframes word-drift {
+  0% { opacity: 0; transform: translate3d(-14px, 18px, 0) rotate(-3deg); }
+  25% { opacity: .48; }
+  75% { opacity: .38; transform: translate3d(12px, -12px, 0) rotate(2deg); }
+  100% { opacity: 0; transform: translate3d(24px, -28px, 0) rotate(3deg); }
+}
 
 .ink-wordmark {
   position: relative;
@@ -111,6 +142,7 @@
   .ink-reveal,
   .ink-wash,
   .ink-lines i,
+  .floating-words span,
   .ink-wordmark span,
   .ink-wordmark small {
     animation-duration: 1ms !important;
