@@ -359,18 +359,12 @@ export default function Home() {
   const [showTranscript, setShowTranscript] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState("1x");
-  const openingSeen = useSyncExternalStore(
-    subscribeToMount,
-    () => sessionStorage.getItem("inkwell-opening-seen") === "true",
-    () => true,
-  );
   const [openingDismissed, setOpeningDismissed] = useState(false);
-  const openingVisible = !openingSeen && !openingDismissed;
+  const openingVisible = !openingDismissed;
 
   useEffect(() => {
     if (!openingVisible) return;
     const timeout = setTimeout(() => {
-      sessionStorage.setItem("inkwell-opening-seen", "true");
       setOpeningDismissed(true);
     }, 3800);
     return () => clearTimeout(timeout);
@@ -645,7 +639,6 @@ export default function Home() {
             type="button"
             className="skip-opening"
             onClick={() => {
-              sessionStorage.setItem("inkwell-opening-seen", "true");
               setOpeningDismissed(true);
             }}
           >
