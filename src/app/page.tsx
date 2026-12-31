@@ -312,6 +312,22 @@ export default function Home() {
   const [showTranscript, setShowTranscript] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState("1x");
+  const openingSeen = useSyncExternalStore(
+    subscribeToMount,
+    () => sessionStorage.getItem("inkwell-opening-seen") === "true",
+    () => true,
+  );
+  const [openingDismissed, setOpeningDismissed] = useState(false);
+  const openingVisible = !openingSeen && !openingDismissed;
+
+  useEffect(() => {
+    if (!openingVisible) return;
+    const timeout = setTimeout(() => {
+      sessionStorage.setItem("inkwell-opening-seen", "true");
+      setOpeningDismissed(true);
+    }, 2200);
+    return () => clearTimeout(timeout);
+  }, [openingVisible]);
 
   const visiblePieces = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -485,6 +501,30 @@ export default function Home() {
 
   return (
     <div className="inkwell-app">
+      {openingVisible && (
+        <div className="ink-reveal" role="status" aria-label="Inkwell opening">
+          <div className="ink-wash" />
+          <div className="ink-lines" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="ink-wordmark">
+            <span>Inkwell</span>
+            <small>Every voice has a place</small>
+          </div>
+          <button
+            type="button"
+            className="skip-opening"
+            onClick={() => {
+              sessionStorage.setItem("inkwell-opening-seen", "true");
+              setOpeningDismissed(true);
+            }}
+          >
+            Skip
+          </button>
+        </div>
+      )}
       <header className="site-header">
         <a className="wordmark" href="#" onClick={() => setSelected(null)}>
           Inkwell<span>.</span>
