@@ -12,6 +12,8 @@ type Profile = {
 export default function DashboardPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [visitorCount, setVisitorCount] = useState(0);
+  const [followers, setFollowers] = useState(0);
+  const [following, setFollowing] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function DashboardPage() {
         return;
       }
 
-      const [profileResult, viewsResult] = await Promise.all([
+      const [profileResult, viewsResult, followersResult, followingResult] = await Promise.all([
         supabase
           .from("profiles")
           .select("pen_name,bio")
@@ -35,11 +37,21 @@ export default function DashboardPage() {
           .from("profile_views")
           .select("viewer_id", { count: "exact", head: true })
           .eq("profile_id", user.id),
+        supabase
+          .from("follows")
+          .select("follower_id", { count: "exact", head: true })
+          .eq("following_id", user.id),
+        supabase
+          .from("follows")
+          .select("following_id", { count: "exact", head: true })
+          .eq("follower_id", user.id),
       ]);
 
       if (!active) return;
       setProfile(profileResult.data);
       setVisitorCount(viewsResult.count || 0);
+      setFollowers(followersResult.count || 0);
+      setFollowing(followingResult.count || 0);
       setLoading(false);
     };
 
@@ -77,6 +89,16 @@ export default function DashboardPage() {
           <strong>{visitorCount}</strong>
           <span>{visitorCount === 1 ? "Profile visitor" : "Profile visitors"}</span>
           <small>Unique signed-in visitors</small>
+        </article>
+        <article>
+          <strong>{followers}</strong>
+          <span>{followers === 1 ? "Follower" : "Followers"}</span>
+          <small>Writers following you</small>
+        </article>
+        <article>
+          <strong>{following}</strong>
+          <span>Following</span>
+          <small>Writers you follow</small>
         </article>
       </section>
     </main>

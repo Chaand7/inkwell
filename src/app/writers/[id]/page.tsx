@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import WriterProfileVisit from "./writer-profile-visit";
+import FollowControls from "./follow-controls";
 
 export const instant = false;
 
@@ -38,6 +39,7 @@ export default async function WriterProfilePage({
         <p className="eyebrow">INKWELL WRITER</p>
         <h1>{profile.pen_name}</h1>
         <p>{profile.bio || "Independent writer on Inkwell."}</p>
+        <FollowControls profileId={profile.id} />
       </header>
     </main>
   );
