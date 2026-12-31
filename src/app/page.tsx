@@ -28,6 +28,22 @@ const quoteForName = (name: string) => {
   return welcomeQuotes[hash % welcomeQuotes.length];
 };
 
+const normalizePhoneNumber = (value: string) => {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/[^\d]/g, "");
+
+  if (trimmed.startsWith("+")) {
+    return `+${digits}`;
+  }
+
+  if (/^(?:\+?91)?[6-9]\d{9}$/.test(trimmed.replace(/[\s()-]/g, ""))) {
+    const indianNumber = digits.slice(-10);
+    return `+91${indianNumber}`;
+  }
+
+  return trimmed;
+};
+
 type BlogPost = {
   title: string;
   category: string;
@@ -477,9 +493,9 @@ export default function Home() {
     setAuthError("");
 
     if (authMethod === "phone") {
-      const normalizedPhone = phone.trim();
+      const normalizedPhone = normalizePhoneNumber(phone);
       if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
-        setAuthError("Enter a valid international phone number beginning with +.");
+        setAuthError("Enter a valid India number (10 digits) or an international number beginning with +.");
         return;
       }
 
@@ -1120,7 +1136,11 @@ export default function Home() {
                 ) : otpSent ? (
                   <label>SMS code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value)} placeholder="6-digit code" /></label>
                 ) : (
-                  <label>Mobile number<input required type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 XXXXX XXXXX" /></label>
+                  <label>
+                    Mobile number
+                    <input required type="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 98765 43210 or 98765 43210" />
+                    <small>India numbers can be entered with or without +91.</small>
+                  </label>
                 )}
                 {authError && <p className="auth-error" role="alert">{authError}</p>}
                 <button className="publish-button" type="submit">
