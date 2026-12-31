@@ -507,7 +507,11 @@ export default function Home() {
           },
         });
         if (error) {
-          setAuthError(error.message);
+          setAuthError(
+            error.message.toLowerCase().includes("unsupported phone provider")
+              ? "SMS sign-in is not configured yet. Enable Phone Auth and add a supported SMS provider in Supabase."
+              : error.message,
+          );
           return;
         }
         setOtpSent(true);
@@ -526,7 +530,11 @@ export default function Home() {
         type: "sms",
       });
       if (error) {
-        setAuthError(error.message);
+        setAuthError(
+          error.message.toLowerCase().includes("unsupported phone provider")
+            ? "SMS sign-in is not configured yet. Enable Phone Auth and add a supported SMS provider in Supabase."
+            : error.message,
+        );
         return;
       }
       if (data.user) {
