@@ -22,9 +22,56 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Inkwell",
-  description: "Write stories, poems, and podcast scripts with your voice.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://inkwell-orcin-pi.vercel.app",
+  ),
+  title: {
+    default: "Inkwell — Poetry, Stories and Podcasting",
+    template: "%s | Inkwell",
+  },
+  description:
+    "Write poetry, stories and podcast scripts in English, Hindi and Indian languages. Publish, discover and listen to independent writing on Inkwell.",
   applicationName: "Inkwell",
+  keywords: [
+    "Inkwell",
+    "poetry",
+    "story writing",
+    "Hindi writing",
+    "English writing",
+    "Indian languages",
+    "podcasting",
+    "literary community",
+  ],
+  authors: [{ name: "Inkwell" }],
+  creator: "Inkwell",
+  publisher: "Inkwell",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/",
+    siteName: "Inkwell",
+    title: "Inkwell — Poetry, Stories and Podcasting",
+    description:
+      "Write poetry, stories and podcast scripts in English, Hindi and Indian languages.",
+    images: [
+      {
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Inkwell",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Inkwell — Poetry, Stories and Podcasting",
+    description:
+      "Write poetry, stories and podcast scripts in English, Hindi and Indian languages.",
+    images: ["/icon-512.png"],
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
