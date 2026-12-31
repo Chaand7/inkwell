@@ -8,6 +8,26 @@ type Format = "Story" | "Poem" | "Podcast";
 
 const subscribeToMount = () => () => {};
 
+const welcomeQuotes = [
+  "Every great story begins with a voice willing to be heard.",
+  "Let your words find the light they have been saving.",
+  "The page is quiet until your imagination gives it a voice.",
+  "Write the thought that would otherwise disappear.",
+  "A new line can become a new beginning.",
+  "Stories grow wherever a curious mind makes room.",
+  "Give your voice a little courage and the world a little wonder.",
+  "Poetry begins when the ordinary learns to glow.",
+  "Some names belong in stories; yours is already writing one.",
+];
+
+const quoteForName = (name: string) => {
+  const hash = Array.from(name).reduce(
+    (total, character) => total + character.codePointAt(0)!,
+    0,
+  );
+  return welcomeQuotes[hash % welcomeQuotes.length];
+};
+
 type BlogPost = {
   title: string;
   category: string;
@@ -189,6 +209,7 @@ export default function Home() {
   const [publishing, setPublishing] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [welcome, setWelcome] = useState<{ name: string; quote: string } | null>(null);
   const [promptLanguage, setPromptLanguage] = useState<"English" | "Hindi">("English");
   const [promptIndex, setPromptIndex] = useState(0);
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
@@ -262,6 +283,12 @@ export default function Home() {
       mounted = false;
     };
   }, [signedInName]);
+
+  useEffect(() => {
+    if (!welcome) return;
+    const timeout = setTimeout(() => setWelcome(null), 5200);
+    return () => clearTimeout(timeout);
+  }, [welcome]);
 
   useEffect(() => {
     let mounted = true;
@@ -442,6 +469,7 @@ export default function Home() {
   const createAccount = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = profileName.trim();
+    let resolvedName = name || "Writer";
     setAuthError("");
     if (!email || password.length < 6 || (authMode === "signup" && !name)) {
       setAuthError("Add your email, a password of at least 6 characters, and a pen name for signup.");
@@ -482,13 +510,17 @@ export default function Home() {
           .select("pen_name,bio")
           .eq("id", authData.user.id)
           .maybeSingle();
-        setSignedInName(profile?.pen_name || authData.user.email || "Writer");
+        resolvedName =
+          profile?.pen_name || authData.user.email?.split("@")[0] || "Writer";
+        setSignedInName(resolvedName);
         setProfileName(profile?.pen_name || "");
         setProfileBio(profile?.bio || "");
       }
     }
 
     if (authMode === "signup") setSignedInName(name);
+    const signedName = authMode === "signup" ? name : resolvedName;
+    setWelcome({ name: signedName, quote: quoteForName(signedName) });
     setAccountOpen(false);
   };
 
@@ -531,6 +563,18 @@ export default function Home() {
           >
             Skip
           </button>
+        </div>
+      )}
+      {welcome && (
+        <div className="welcome-backdrop" role="dialog" aria-modal="true" aria-label={`Welcome ${welcome.name}`}>
+          <div className="welcome-card">
+            <button type="button" className="welcome-close" onClick={() => setWelcome(null)} aria-label="Close welcome">×</button>
+            <p className="eyebrow">WELCOME TO INKWELL</p>
+            <div className="welcome-ornament" aria-hidden="true">✦</div>
+            <h2>Welcome, {welcome.name}</h2>
+            <blockquote>“{welcome.quote}”</blockquote>
+            <p>Your words have a place here.</p>
+          </div>
         </div>
       )}
       <header className="site-header">

@@ -122,6 +122,83 @@
   backdrop-filter: blur(8px);
 }
 
+.welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #25221e88;
+  backdrop-filter: blur(7px);
+  animation: welcome-fade 350ms ease;
+}
+
+.welcome-card {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 46px 42px;
+  border: 1px solid #d8cbbb;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 15% 10%, #eadcc6aa, transparent 35%),
+    #f7f2e9;
+  text-align: center;
+  box-shadow: 0 28px 90px #1d18144d;
+  animation: welcome-rise 550ms cubic-bezier(.22,.8,.22,1);
+}
+
+.welcome-card h2 {
+  margin: 12px 0 20px;
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 7vw, 52px);
+  line-height: 1.05;
+}
+
+.welcome-card blockquote {
+  margin: 0 auto;
+  max-width: 390px;
+  color: #644d40;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.welcome-card > p:last-child {
+  margin: 22px 0 0;
+  color: #777064;
+  font-size: 13px;
+}
+
+.welcome-ornament {
+  color: #a84a28;
+  font-size: 30px;
+  animation: welcome-spin 1.2s ease;
+}
+
+.welcome-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: 0;
+  background: transparent;
+  color: #777064;
+  font-size: 26px;
+}
+
+@keyframes welcome-fade {
+  from { opacity: 0; }
+}
+
+@keyframes welcome-rise {
+  from { opacity: 0; transform: translateY(18px) scale(.96); }
+}
+
+@keyframes welcome-spin {
+  from { opacity: 0; transform: rotate(-35deg) scale(.5); }
+}
+
 @keyframes ink-bloom {
   to { opacity: .15; transform: scale(1) rotate(0); }
 }
