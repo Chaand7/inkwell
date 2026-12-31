@@ -275,6 +275,51 @@
   color: #777064;
 }
 
+.share-section {
+  margin-top: 36px;
+  padding: 30px;
+  border: 1px solid #ded7ca;
+  border-radius: 12px;
+  background: #ebe3d6;
+}
+
+.share-section h2 {
+  margin: 8px 0;
+  font-family: Georgia, serif;
+  font-size: 28px;
+}
+
+.share-section p {
+  color: #777064;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.share-actions button {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #a84a28;
+  color: #fff;
+  font-weight: 700;
+}
+
+.share-section input {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid #cfc5b8;
+  border-radius: 6px;
+  background: #fff;
+  color: #5d554d;
+  font-size: 13px;
+}
+
 .profile-social {
   display: flex;
   align-items: center;

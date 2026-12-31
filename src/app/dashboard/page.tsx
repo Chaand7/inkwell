@@ -15,6 +15,8 @@ export default function DashboardPage() {
   const [followers, setFollowers] = useState(0);
   const [following, setFollowing] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [shareUrl, setShareUrl] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -52,6 +54,7 @@ export default function DashboardPage() {
       setVisitorCount(viewsResult.count || 0);
       setFollowers(followersResult.count || 0);
       setFollowing(followingResult.count || 0);
+      setShareUrl(`${window.location.origin}/writers/${user.id}`);
       setLoading(false);
     };
 
@@ -60,6 +63,28 @@ export default function DashboardPage() {
       active = false;
     };
   }, []);
+
+  const copyShareLink = async () => {
+    if (!shareUrl) return;
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const shareApp = async () => {
+    const appUrl = window.location.origin;
+    if (navigator.share) {
+      await navigator.share({
+        title: "Inkwell",
+        text: "Discover stories, poetry and podcasts on Inkwell.",
+        url: appUrl,
+      });
+      return;
+    }
+    await navigator.clipboard.writeText(appUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   if (loading) {
     return <main className="dashboard-page"><p>Loading your dashboard…</p></main>;
@@ -100,6 +125,23 @@ export default function DashboardPage() {
           <span>Following</span>
           <small>Writers you follow</small>
         </article>
+      </section>
+
+      <section className="share-section" aria-label="Share Inkwell">
+        <div>
+          <p className="eyebrow">GROW YOUR WRITING CIRCLE</p>
+          <h2>Share Inkwell</h2>
+          <p>Invite readers to discover your writing or share the Inkwell app.</p>
+        </div>
+        <div className="share-actions">
+          <button type="button" onClick={shareApp}>
+            Share app
+          </button>
+          <button type="button" onClick={copyShareLink}>
+            {copied ? "Copied!" : "Copy your profile link"}
+          </button>
+        </div>
+        {shareUrl && <input readOnly value={shareUrl} aria-label="Your public profile link" />}
       </section>
     </main>
   );
