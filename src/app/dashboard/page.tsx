@@ -54,7 +54,9 @@ export default function DashboardPage() {
       setVisitorCount(viewsResult.count || 0);
       setFollowers(followersResult.count || 0);
       setFollowing(followingResult.count || 0);
-      setShareUrl(`${window.location.origin}/writers/${user.id}`);
+      setShareUrl(
+        `${process.env.NEXT_PUBLIC_SITE_URL || "https://inkwell-orcin-pi.vercel.app"}/writers/${user.id}`,
+      );
       setLoading(false);
     };
 
@@ -72,7 +74,8 @@ export default function DashboardPage() {
   };
 
   const shareApp = async () => {
-    const appUrl = window.location.origin;
+    const appUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || "https://inkwell-orcin-pi.vercel.app";
     if (navigator.share) {
       await navigator.share({
         title: "Inkwell",
