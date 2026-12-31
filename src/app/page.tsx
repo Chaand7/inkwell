@@ -213,6 +213,10 @@ export default function Home() {
   const [promptLanguage, setPromptLanguage] = useState<"English" | "Hindi">("English");
   const [promptIndex, setPromptIndex] = useState(0);
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
+  const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
@@ -471,6 +475,66 @@ export default function Home() {
     const name = profileName.trim();
     let resolvedName = name || "Writer";
     setAuthError("");
+
+    if (authMethod === "phone") {
+      const normalizedPhone = phone.trim();
+      if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+        setAuthError("Enter a valid international phone number beginning with +.");
+        return;
+      }
+
+      if (!otpSent) {
+        const { error } = await supabase.auth.signInWithOtp({
+          phone: normalizedPhone,
+          options: {
+            data: authMode === "signup" ? { pen_name: name } : undefined,
+          },
+        });
+        if (error) {
+          setAuthError(error.message);
+          return;
+        }
+        setOtpSent(true);
+        setAuthError("");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(otp)) {
+        setAuthError("Enter the 6-digit code sent to your phone.");
+        return;
+      }
+
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: normalizedPhone,
+        token: otp,
+        type: "sms",
+      });
+      if (error) {
+        setAuthError(error.message);
+        return;
+      }
+      if (data.user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("pen_name,bio")
+          .eq("id", data.user.id)
+          .maybeSingle();
+        resolvedName =
+          profile?.pen_name ||
+          name ||
+          data.user.phone ||
+          "Writer";
+        setSignedInName(resolvedName);
+        setProfileName(profile?.pen_name || name);
+        setProfileBio(profile?.bio || "");
+        setWelcome({ name: resolvedName, quote: quoteForName(resolvedName) });
+        setAccountOpen(false);
+        setOtp("");
+        setOtpSent(false);
+      }
+      return;
+    }
+
     if (!email || password.length < 6 || (authMode === "signup" && !name)) {
       setAuthError("Add your email, a password of at least 6 characters, and a pen name for signup.");
       return;
@@ -1038,16 +1102,32 @@ export default function Home() {
                   <button type="button" className={authMode === "signin" ? "active" : ""} onClick={() => setAuthMode("signin")}>Sign in</button>
                 </div>
                 <p>{authMode === "signup" ? "Create a creator profile and join the Inkwell community." : "Sign in to your Inkwell account."}</p>
+                <div className="auth-tabs">
+                  <button type="button" className={authMethod === "email" ? "active" : ""} onClick={() => { setAuthMethod("email"); setOtpSent(false); setAuthError(""); }}>Email</button>
+                  <button type="button" className={authMethod === "phone" ? "active" : ""} onClick={() => { setAuthMethod("phone"); setOtpSent(false); setAuthError(""); }}>Mobile</button>
+                </div>
                 {authMode === "signup" && (
                   <>
                     <label>Pen name<input required value={profileName} onChange={(event) => setProfileName(event.target.value)} placeholder="Your writer name" /></label>
                     <label>Short bio<textarea value={profileBio} onChange={(event) => setProfileBio(event.target.value)} rows={3} placeholder="What do you love to write?" /></label>
                   </>
                 )}
-                <label>Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>
-                <label>Password<input required type="password" minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" /></label>
+                {authMethod === "email" ? (
+                  <>
+                    <label>Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>
+                    <label>Password<input required type="password" minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" /></label>
+                  </>
+                ) : otpSent ? (
+                  <label>SMS code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value)} placeholder="6-digit code" /></label>
+                ) : (
+                  <label>Mobile number<input required type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 XXXXX XXXXX" /></label>
+                )}
                 {authError && <p className="auth-error" role="alert">{authError}</p>}
-                <button className="publish-button" type="submit">{authMode === "signup" ? "Create account" : "Sign in"}</button>
+                <button className="publish-button" type="submit">
+                  {authMethod === "phone"
+                    ? otpSent ? "Verify code" : "Send SMS code"
+                    : authMode === "signup" ? "Create account" : "Sign in"}
+                </button>
               </>
             )}
 
